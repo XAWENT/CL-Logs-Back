@@ -1,0 +1,13 @@
+.env
+.env.*
+server_config.env
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+data/*
+!data/.gitkeep
+*.sqlite3
+*.db
+*.log
+deploy/generated/

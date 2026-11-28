@@ -1,0 +1,14 @@
+services:
+  cl-logs-server:
+    build: .
+    restart: unless-stopped
+    env_file: server_config.env
+    environment:
+      CL_LOGS_DATA_DIR: /data
+    volumes:
+      - cl_logs_data:/data
+    ports:
+      - "127.0.0.1:8042:8042"
+
+volumes:
+  cl_logs_data:

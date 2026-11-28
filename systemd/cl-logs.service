@@ -1,0 +1,23 @@
+[Unit]
+Description=CL-Logs secure backend
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=clogs
+Group=clogs
+WorkingDirectory=/opt/cl-logs-server
+EnvironmentFile=/opt/cl-logs-server/server_config.env
+ExecStart=/opt/cl-logs-server/.venv/bin/gunicorn --workers 2 --threads 4 --timeout 30 --bind 127.0.0.1:8042 app:app
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/cl-logs
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

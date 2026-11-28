@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>CL-Logs — защищённый кабинет</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/"><span class="brand-mark">CL</span><span>CL-Logs<small>SECURE CONSOLE</small></span></a>
+      <span class="security-pill"><i></i> Защищённое соединение</span>
+    </header>
+
+    <section id="authView" class="auth-layout">
+      <div class="intro">
+        <p class="eyebrow">PRIVATE LOG INFRASTRUCTURE</p>
+        <h1>Ваши системные логи.<br><em>Под вашим контролем.</em></h1>
+        <p class="lead">Закрытый кабинет для регистрации, управления устройствами и просмотра событий CL-Logs.</p>
+        <div class="protection-list">
+          <div><b>01</b><span><strong>Защита аккаунта</strong><small>Подтверждение контакта и стойкое хеширование паролей</small></span></div>
+          <div><b>02</b><span><strong>Отдельные ключи устройств</strong><small>Ключ виден только при создании и может быть отозван</small></span></div>
+          <div><b>03</b><span><strong>Минимизация данных</strong><small>Маскирование секретов до и после передачи</small></span></div>
+        </div>
+      </div>
+
+      <section class="panel auth-panel">
+        <div class="panel-head"><span class="eyebrow">ACCOUNT ACCESS</span><span class="step-label" id="authStep">01 / ВХОД</span></div>
+        <div class="tabs"><button class="tab active" id="loginTab" type="button">Войти</button><button class="tab" id="registerTab" type="button">Создать аккаунт</button></div>
+        <form id="authForm">
+          <label for="contactType">Способ регистрации</label>
+          <select id="contactType"><option value="email">Email</option><option value="phone">Номер телефона</option></select>
+          <label for="contactInput">Email или телефон</label>
+          <input id="contactInput" autocomplete="username" placeholder="name@example.com" required>
+          <div id="passwordGroup"><label for="passwordInput">Пароль</label><input id="passwordInput" type="password" autocomplete="current-password" minlength="12" placeholder="Не менее 12 символов" required></div>
+          <div id="codeGroup" class="hidden"><label for="codeInput">Код подтверждения</label><input id="codeInput" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 цифр"></div>
+          <button class="btn primary full" id="authSubmit" type="submit">Войти <span>→</span></button>
+          <button class="text-button hidden" id="resendCode" type="button">Отправить код повторно</button>
+        </form>
+        <p class="feedback" id="authFeedback" role="status" aria-live="polite"></p>
+        <p class="fineprint">Не передавайте пароль и ключи устройств третьим лицам. Администратор CL-Logs никогда не попросит прислать их сообщением.</p>
+      </section>
+    </section>
+
+    <section id="dashboardView" class="hidden">
+      <div class="dashboard-heading">
+        <div><p class="eyebrow">PRIVATE WORKSPACE</p><h1>Панель управления</h1><p class="muted" id="accountLabel"></p></div>
+        <button class="btn outline" id="logoutBtn" type="button">Выйти</button>
+      </div>
+      <nav class="dash-tabs"><button class="dash-tab active" data-view="devicesView" type="button">Устройства и ключи</button><button class="dash-tab" data-view="logsView" type="button">Входящие логи</button><button class="dash-tab" data-view="securityView" type="button">Защита</button></nav>
+
+      <section id="devicesView" class="dash-view">
+        <div class="section-heading"><div><p class="eyebrow">DEVICE AUTHENTICATION</p><h2>Подключённые устройства</h2><p class="muted">Каждая установка CL-Logs использует отдельный ключ доступа.</p></div></div>
+        <div class="panel create-device">
+          <div><strong>Добавить устройство</strong><p class="muted">Создайте ключ и вставьте его в настройки настольной программы.</p></div>
+          <div class="device-create-form"><input id="deviceLabel" maxlength="40" placeholder="Например: Домашний ПК"><button class="btn primary" id="createDeviceBtn" type="button">Создать ключ <span>→</span></button></div>
+        </div>
+        <div id="newKeyBox" class="key-box hidden"><div class="key-title"><span class="key-dot"></span> Новый ключ создан — скопируйте его сейчас</div><code id="newDeviceKey"></code><div class="key-actions"><button class="btn primary" id="copyKeyBtn" type="button">Копировать ключ</button><button class="btn outline" id="hideKeyBtn" type="button">Скрыть</button></div><p class="fineprint">Сервер хранит только хэш ключа и не сможет показать его повторно.</p></div>
+        <div class="list-heading"><h3>Список устройств</h3><button class="text-button" id="refreshDevicesBtn" type="button">Обновить</button></div>
+        <div id="devicesList" class="device-list"><p class="muted">Загрузка…</p></div>
+      </section>
+
+      <section id="logsView" class="dash-view hidden">
+        <div class="section-heading"><div><p class="eyebrow">INGESTED EVENTS</p><h2>Входящая информация</h2><p class="muted">События очищаются от распространённых секретов на стороне программы и сервера.</p></div><button class="btn outline" id="refreshLogsBtn" type="button">Обновить</button></div>
+        <div id="logsList" class="logs-list"><p class="muted">Загрузка…</p></div>
+      </section>
+
+      <section id="securityView" class="dash-view hidden">
+        <div class="section-heading"><div><p class="eyebrow">SECURITY LEVELS</p><h2>Уровни защиты</h2><p class="muted">Активные механизмы текущей версии.</p></div></div>
+        <div class="security-grid">
+          <article class="security-card"><span class="level">LEVEL 01</span><h3>Транспорт</h3><p>TLS/HTTPS через Nginx, HSTS, ограничение размера запросов и защитные HTTP-заголовки.</p><span class="status">Включается при TLS-развёртывании</span></article>
+          <article class="security-card"><span class="level">LEVEL 02</span><h3>Идентификация</h3><p>Подтверждение email/SMS, пароли на scrypt, ограничение попыток подтверждения и входа.</p><span class="status">Активно</span></article>
+          <article class="security-card"><span class="level">LEVEL 03</span><h3>Ключи устройств</h3><p>Случайные ключи высокой энтропии, хранение только SHA-256-хэша, сроки действия и отзыв.</p><span class="status">Активно</span></article>
+          <article class="security-card"><span class="level">LEVEL 04</span><h3>Маскирование</h3><p>Пароли, токены, ключи, номера карт и контакты скрываются до сохранения.</p><span class="status">Активно</span></article>
+          <article class="security-card"><span class="level">LEVEL 05</span><h3>Шифрование хранения</h3><p>Контакты аккаунтов и содержимое логов шифруются AES-GCM отдельным ключом вне SQLite.</p><span class="status">Активно</span></article>
+        </div>
+        <p class="notice">Важно: серверный администратор хостинга технически может получить доступ к данным, если сервер и база не зашифрованы на уровне инфраструктуры. Для защиты от самого оператора потребуется дополнительное сквозное шифрование, при котором ключ расшифрования остаётся только у клиента.</p>
+      </section>
+    </section>
+    <footer><span>CL-LOGS / PRIVATE INSTANCE</span><span>© <span id="year"></span> · API v1</span></footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,14 @@
+# Generated from server_config.env by scripts/render_nginx.py.
+# Temporary HTTP-only config for Let's Encrypt webroot validation.
+server {
+    listen 80;
+    listen [::]:80;
+    server_name {{DOMAIN}};
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+    location / {
+        return 200 "CL-Logs TLS certificate bootstrap\n";
+        add_header Content-Type text/plain;
+    }
+}
