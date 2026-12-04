@@ -38,7 +38,7 @@ class EmailSender:
                     smtp.ehlo()
                     smtp.starttls(context=context)
                     smtp.ehlo()
-                    smtp.login(Config.SMTP_EMAIL, Config.SMTP_PASSWORD)
+                    smtp.login(Config.SMTP_USERNAME, Config.SMTP_PASSWORD)
                     smtp.send_message(message)
             return True
         except (OSError, smtplib.SMTPException) as exc:
