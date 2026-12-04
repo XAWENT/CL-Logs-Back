@@ -61,7 +61,7 @@ python3 -c "import secrets,base64; print(base64.urlsafe_b64encode(secrets.token_
 CL_LOGS_DOMAIN=cl-logs.local
 APP_SECRET=НОВЫЙ_СЛУЧАЙНЫЙ_СЕКРЕТ
 DATA_ENCRYPTION_KEY=НОВЫЙ_КЛЮЧ_BASE64
-SMTP_SERVER=smtp.yandex.ru
+SMTP_SERVER=smtp.yandex.com
 SMTP_PORT=465
 SMTP_SECURITY=ssl
 SMTP_EMAIL=ТВОЙ_ЯЩИК@yandex.ru
