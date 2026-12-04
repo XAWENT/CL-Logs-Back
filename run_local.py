@@ -19,6 +19,7 @@ def main() -> None:
     os.environ["CL_LOGS_LOCAL_DEV_MODE"] = "1"
     print("CL-Logs local launcher started.", flush=True)
     print("Loading backend and initializing the local database...", flush=True)
+    print("If Yandex SMTP is unavailable, the one-time registration code will appear in this window.", flush=True)
     try:
         # Importing app creates the Flask app and initializes SQLite. Keep this
         # import after the startup messages so a slow/failing DB init is visible.
