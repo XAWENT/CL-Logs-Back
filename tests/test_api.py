@@ -13,7 +13,7 @@ os.environ.setdefault("DATA_ENCRYPTION_KEY", "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3OD
 os.environ.setdefault("CL_LOGS_DB_PATH", "/tmp/cl-logs-module-import-test.sqlite3")
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-from app import create_app, email_sender, _normalise_contact
+from app import Config, create_app, email_sender, _normalise_contact
 
 
 class SecureApiTests(unittest.TestCase):
