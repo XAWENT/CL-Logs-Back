@@ -31,6 +31,10 @@ def main() -> int:
     print(f"OK: Яндекс SMTP задан ({Config.SMTP_EMAIL}, {Config.SMTP_SERVER}:{Config.SMTP_PORT}/{Config.SMTP_SECURITY})")
     print(f"OK: каталог данных — {Config.DATA_DIR}")
     try:
+        if Config.DB_PATH.exists() and Config.DB_PATH.is_dir():
+            print("ОШИБКА: CL_LOGS_DB_PATH указывает на папку, а не на файл базы данных.")
+            print("Удалите CL_LOGS_DB_PATH из server_config.env или укажите полный путь к cl_logs.sqlite3.")
+            return 2
         Config.DB_PATH.parent.mkdir(parents=True, exist_ok=True)
         probe = Config.DB_PATH.with_name(Config.DB_PATH.name + ".write-test")
         conn = sqlite3.connect(probe, timeout=5)
@@ -44,7 +48,7 @@ def main() -> int:
         print(f"ОШИБКА: SQLite не может записывать в каталог базы ({type(exc).__name__}).")
         print("Перенесите CL_LOGS_DATA_DIR в %LOCALAPPDATA%/CL-Logs/data и повторите проверку.")
         return 2
-    print(f"OK: SQLite доступна для записи ({Config.DB_PATH})")
+    print(f"OK: SQLite доступна для записи (файл: {Config.DB_PATH})")
     print("INFO: регистрация и подтверждение работают только по email; SMS отключены")
     print("Проверка конфигурации завершена успешно. Значения секретов не выводились.")
     return 0
