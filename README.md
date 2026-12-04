@@ -16,7 +16,7 @@ Backend и веб-кабинет CL-Logs. Этот репозиторий не �
 В `server_config.env` укажите:
 
 ```dotenv
-SMTP_SERVER=smtp.yandex.ru
+SMTP_SERVER=smtp.yandex.com
 SMTP_PORT=465
 SMTP_SECURITY=ssl
 SMTP_EMAIL=ваш-ящик@yandex.ru
