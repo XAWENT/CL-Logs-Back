@@ -95,6 +95,8 @@ class Config:
     # Yandex 360/custom-domain mailboxes can override SMTP_USERNAME with the full address.
     SMTP_USERNAME = os.getenv("SMTP_USERNAME", "").strip() or SMTP_EMAIL.partition("@")[0]
     SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "").replace(" ", "").strip()
+    # Enabled only by run_local.py, which binds the development server to 127.0.0.1.
+    LOCAL_DEV_MODE = os.getenv("CL_LOGS_LOCAL_DEV_MODE", "").strip() == "1"
 
     @classmethod
     def validate_domain(cls) -> None:
