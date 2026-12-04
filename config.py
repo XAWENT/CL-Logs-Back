@@ -64,8 +64,17 @@ class Config:
     _DATA_DIR_RAW = os.path.expandvars(os.getenv("CL_LOGS_DATA_DIR", str(BASE_DIR / "data")))
     DATA_DIR = Path(_DATA_DIR_RAW).expanduser().resolve()
     _DB_PATH_OVERRIDE = os.path.expandvars(os.getenv("CL_LOGS_DB_PATH", "")).strip()
-    DB_PATH = (Path(_DB_PATH_OVERRIDE).expanduser().resolve()
-               if _DB_PATH_OVERRIDE else DATA_DIR / "cl_logs.sqlite3")
+    if _DB_PATH_OVERRIDE:
+        _DB_PATH_CANDIDATE = Path(_DB_PATH_OVERRIDE).expanduser().resolve()
+        # Older Windows setups may have CL_LOGS_DB_PATH set to the data folder.
+        # Treat that as a directory and place the SQLite file inside it.
+        if (_DB_PATH_CANDIDATE == DATA_DIR or _DB_PATH_CANDIDATE.is_dir()
+                or _DB_PATH_OVERRIDE.endswith(("/", "\\"))):
+            DB_PATH = _DB_PATH_CANDIDATE / "cl_logs.sqlite3"
+        else:
+            DB_PATH = _DB_PATH_CANDIDATE
+    else:
+        DB_PATH = DATA_DIR / "cl_logs.sqlite3"
 
     # Required independent secrets. Never reuse the same value for both.
     APP_SECRET = os.getenv("APP_SECRET", "").strip()
