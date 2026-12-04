@@ -87,7 +87,7 @@ class Config:
     MAX_CONTENT_LENGTH = _int_setting("MAX_CONTENT_LENGTH", 256 * 1024, 16 * 1024, 2 * 1024 * 1024)
 
     # Yandex Mail SMTP. Default: implicit TLS on port 465.
-    SMTP_SERVER = os.getenv("SMTP_SERVER", "smtp.yandex.ru").strip()
+    SMTP_SERVER = os.getenv("SMTP_SERVER", "smtp.yandex.com").strip()
     SMTP_PORT = _int_setting("SMTP_PORT", 465, 1, 65535)
     SMTP_SECURITY = os.getenv("SMTP_SECURITY", "ssl").strip().lower()
     SMTP_EMAIL = os.getenv("SMTP_EMAIL", "").strip()
