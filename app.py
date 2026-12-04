@@ -54,6 +54,10 @@ def create_app(config_overrides: dict | None = None):
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
     def limit(bucket: str, identity: str, max_attempts: int, window: int):
+        # The local launcher binds exclusively to 127.0.0.1. Do not lock out
+        # local registration/login testing after repeated SMTP failures.
+        if Config.LOCAL_DEV_MODE:
+            return True
         remote = request.remote_addr or "unknown"
         digest = rate_key(Config.APP_SECRET, f"{bucket}:{remote}:{identity}")
         return db.consume_rate_limit(digest, max_attempts, window)
