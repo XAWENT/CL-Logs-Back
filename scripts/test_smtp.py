@@ -6,6 +6,8 @@ import socket
 import smtplib
 import ssl
 import sys
+from email.message import EmailMessage
+from email.utils import formataddr
 
 from config import Config
 
@@ -37,7 +39,17 @@ def main() -> int:
 
         try:
             smtp.login(Config.SMTP_USERNAME, Config.SMTP_PASSWORD)
-            print("OK: SMTP connection and login succeeded.")
+            message = EmailMessage()
+            message["From"] = formataddr(("CL-Logs SMTP Test", Config.SMTP_EMAIL))
+            message["To"] = Config.SMTP_EMAIL
+            message["Subject"] = "CL-Logs — проверка SMTP"
+            message.set_content(
+                "Тестовое письмо CL-Logs. Если вы получили это сообщение, "
+                "Яндекс SMTP принял отправку."
+            )
+            smtp.send_message(message)
+            print("OK: SMTP login succeeded and Yandex accepted the test email.")
+            print(f"Test message accepted for delivery to: {Config.SMTP_EMAIL}")
             return 0
         finally:
             try:

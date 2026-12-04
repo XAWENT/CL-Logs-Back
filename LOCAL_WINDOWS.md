@@ -138,10 +138,16 @@ python3 --version
 .venv\Scripts\python.exe -m pip show Flask waitress cryptography python-dotenv
 ```
 
-Проверка конфигурации:
+Проверка конфигурации и реальной записи SQLite:
 
 ```cmd
 .venv\Scripts\python.exe scripts\check_config.py
+```
+
+Проверка Яндекс SMTP: скрипт выполнит вход и отправит одно тестовое письмо на адрес из `SMTP_EMAIL`. Пароль не выводится:
+
+```cmd
+.venv\Scripts\python.exe scripts\test_smtp.py
 ```
 
 Проверка занятого порта:
