@@ -49,8 +49,8 @@ notepad server_config.env
 Сгенерируй два отдельных ключа в CMD:
 
 ```cmd
-py -3 -c "import secrets; print(secrets.token_urlsafe(48))"
-py -3 -c "import secrets,base64; print(base64.urlsafe_b64encode(secrets.token_bytes(32)).decode())"
+python3 -c "import secrets; print(secrets.token_urlsafe(48))"
+python3 -c "import secrets,base64; print(base64.urlsafe_b64encode(secrets.token_bytes(32)).decode())"
 ```
 
 Первый результат вставь в `APP_SECRET`, второй — в `DATA_ENCRYPTION_KEY`.
@@ -133,7 +133,7 @@ Desktop-клиент и backend должны работать на одном Wi
 Проверка Python:
 
 ```cmd
-py -3 --version
+python3 --version
 .venv\Scripts\python.exe -m pip show Flask waitress cryptography python-dotenv
 ```
 

@@ -58,10 +58,10 @@ if not exist "data-local" mkdir "data-local"
 
 echo.
 echo Generate APP_SECRET:
-echo   py -3 -c "import secrets; print(secrets.token_urlsafe(48))"
+echo   python3 -c "import secrets; print(secrets.token_urlsafe(48))"
 echo.
 echo Generate DATA_ENCRYPTION_KEY:
-echo   py -3 -c "import secrets,base64; print(base64.urlsafe_b64encode(secrets.token_bytes(32)).decode())"
+echo   python3 -c "import secrets,base64; print(base64.urlsafe_b64encode(secrets.token_bytes(32)).decode())"
 echo.
 echo Now edit server_config.env: set both keys, SMTP_EMAIL and SMTP_PASSWORD.
 echo SMTP_PASSWORD must be a Yandex Mail app password.
