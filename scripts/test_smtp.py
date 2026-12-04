@@ -70,6 +70,22 @@ def main() -> int:
     except ssl.SSLError:
         print("TLS ERROR: secure connection could not be established.")
         return 6
+    except smtplib.SMTPRecipientsRefused as exc:
+        details = next(iter(exc.recipients.values()), (0, b""))
+        print(f"RECIPIENT REJECTED: SMTP code {details[0]}. Check SMTP_EMAIL and mailbox status.")
+        return 8
+    except smtplib.SMTPSenderRefused as exc:
+        print(f"SENDER REJECTED: SMTP code {exc.smtp_code}. Check that SMTP_EMAIL belongs to the authenticated mailbox.")
+        return 9
+    except smtplib.SMTPDataError as exc:
+        print(f"MESSAGE REJECTED: SMTP code {exc.smtp_code}. Yandex refused the message after authentication.")
+        return 10
+    except smtplib.SMTPConnectError as exc:
+        print(f"CONNECTION REJECTED: SMTP code {exc.smtp_code}.")
+        return 11
+    except smtplib.SMTPServerDisconnected:
+        print("SERVER DISCONNECTED: Yandex closed the connection. Check port/security mode or network filtering.")
+        return 12
     except (OSError, smtplib.SMTPException) as exc:
         print(f"SMTP ERROR: {type(exc).__name__}.")
         return 7
