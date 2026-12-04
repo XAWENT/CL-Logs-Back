@@ -23,6 +23,8 @@ def main() -> int:
     print(f"Security: {Config.SMTP_SECURITY}")
     print(f"Mailbox: {Config.SMTP_EMAIL}")
     print(f"Login: {Config.SMTP_USERNAME}")
+    if Config.SMTP_SERVER != "smtp.yandex.com":
+        print("WARNING: current Yandex documentation specifies smtp.yandex.com; update SMTP_SERVER in server_config.env.")
     print("Connecting and checking authentication...")
 
     try:
