@@ -74,7 +74,7 @@
     const contact = $("contactInput").value.trim();
     try {
       if (mode === "verify") {
-        const result = await api("/auth/verify", { method: "POST", body: JSON.stringify({ contact_type: pendingType, contact: pendingContact, code: $("codeInput").value.trim() }) });
+        const result = await api("/auth/verify", { method: "POST", body: JSON.stringify({ contact_type: "email", contact: pendingContact, code: $("codeInput").value.trim() }) });
         saveSession(result); return;
       }
       if (mode === "register") {
