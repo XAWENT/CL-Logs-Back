@@ -60,8 +60,10 @@ class Config:
     PUBLIC_DOMAIN = os.getenv("CL_LOGS_DOMAIN", "cl-logs.ru").strip().lower()
 
     # Private persistent data. Keep this outside the public web directory.
-    DATA_DIR = Path(os.getenv("CL_LOGS_DATA_DIR", str(BASE_DIR / "data"))).expanduser().resolve()
-    _DB_PATH_OVERRIDE = os.getenv("CL_LOGS_DB_PATH", "").strip()
+    # Expand Windows variables such as %LOCALAPPDATA% and POSIX variables such as $HOME.
+    _DATA_DIR_RAW = os.path.expandvars(os.getenv("CL_LOGS_DATA_DIR", str(BASE_DIR / "data")))
+    DATA_DIR = Path(_DATA_DIR_RAW).expanduser().resolve()
+    _DB_PATH_OVERRIDE = os.path.expandvars(os.getenv("CL_LOGS_DB_PATH", "")).strip()
     DB_PATH = (Path(_DB_PATH_OVERRIDE).expanduser().resolve()
                if _DB_PATH_OVERRIDE else DATA_DIR / "cl_logs.sqlite3")
 
@@ -80,6 +82,9 @@ class Config:
     SMTP_PORT = _int_setting("SMTP_PORT", 465, 1, 65535)
     SMTP_SECURITY = os.getenv("SMTP_SECURITY", "ssl").strip().lower()
     SMTP_EMAIL = os.getenv("SMTP_EMAIL", "").strip()
+    # Personal @yandex.ru mailboxes use the part before @ as the login.
+    # Yandex 360/custom-domain mailboxes can override SMTP_USERNAME with the full address.
+    SMTP_USERNAME = os.getenv("SMTP_USERNAME", "").strip() or SMTP_EMAIL.partition("@")[0]
     SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "").replace(" ", "").strip()
 
     @classmethod
@@ -109,6 +114,8 @@ class Config:
             raise RuntimeError("SMTP_SERVER должен содержать имя SMTP-сервера")
         if cls.SMTP_SECURITY not in {"ssl", "starttls"}:
             raise RuntimeError("SMTP_SECURITY должен быть ssl или starttls")
+        if not cls.SMTP_USERNAME or any(ch.isspace() for ch in cls.SMTP_USERNAME):
+            raise RuntimeError("SMTP_USERNAME должен содержать логин почтового ящика без пробелов")
 
     @classmethod
     def validate_deployment(cls) -> None:

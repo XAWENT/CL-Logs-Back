@@ -27,7 +27,7 @@ class ConfigToolTests(unittest.TestCase):
             "APP_SECRET": "test-secret-with-more-than-thirty-two-characters",
             "DATA_ENCRYPTION_KEY": "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=",
             "SMTP_EMAIL": "sender@cl-logs.test",
-            "SMTP_PASSWORD": "google-app-password-for-tests",
+            "SMTP_PASSWORD": "yandex-app-password-for-tests",
             "CL_LOGS_DATA_DIR": str(Path(self.temp.name) / "data"),
         }
         if not valid:
@@ -47,8 +47,8 @@ class ConfigToolTests(unittest.TestCase):
             capture_output=True, text=True, check=False,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("Gmail SMTP задан", result.stdout)
-        self.assertNotIn("google-app-password-for-tests", result.stdout)
+        self.assertIn("Яндекс SMTP задан", result.stdout)
+        self.assertNotIn("yandex-app-password-for-tests", result.stdout)
         self.assertNotIn("test-secret-with-more-than-thirty-two-characters", result.stdout)
 
     def test_check_config_rejects_placeholder_secret(self):

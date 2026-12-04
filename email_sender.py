@@ -31,7 +31,7 @@ class EmailSender:
                     Config.SMTP_SERVER, Config.SMTP_PORT, timeout=20, context=context
                 ) as smtp:
                     smtp.ehlo()
-                    smtp.login(Config.SMTP_EMAIL, Config.SMTP_PASSWORD)
+                    smtp.login(Config.SMTP_USERNAME, Config.SMTP_PASSWORD)
                     smtp.send_message(message)
             else:
                 with smtplib.SMTP(Config.SMTP_SERVER, Config.SMTP_PORT, timeout=20) as smtp:

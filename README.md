@@ -27,7 +27,7 @@ SMTP_PASSWORD=пароль-приложения-Яндекса
 
 ## Локальный запуск на Windows
 
-Для запуска backend и веб-кабинета на том же компьютере, где работает desktop-клиент, смотри [LOCAL_WINDOWS.md](LOCAL_WINDOWS.md). Используются `setup_local_windows.bat` и `start_local_windows.bat`; адрес — `http://127.0.0.1:8042`. Публичный домен, Nginx и Certbot не нужны. Яндекс SMTP сохраняется.
+Для запуска backend и веб-кабинета на том же компьютере, где работает desktop-клиент, смотри [LOCAL_WINDOWS.md](LOCAL_WINDOWS.md). Используются `setup_local_windows.bat` и `start_local_windows.bat`; адрес — `http://127.0.0.1:8042`. Данные SQLite хранятся в `%LOCALAPPDATA%/CL-Logs/data`, SMTP имеет отдельный `SMTP_USERNAME`, а проверка SMTP доступна через `scripts/test_smtp.py`. Публичный домен, Nginx и Certbot не нужны. Яндекс SMTP сохраняется.
 
 ## Быстрый запуск на Ubuntu 24.04
 
