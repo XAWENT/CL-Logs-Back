@@ -9,40 +9,46 @@ echo ==========================================
 echo.
 
 if not exist ".venv\Scripts\python.exe" (
-    if exist ".venv" rmdir /s /q ".venv"
     echo Creating Python virtual environment...
-
     where py >nul 2>nul
     if not errorlevel 1 (
         py -3 -m venv .venv
     ) else (
-        where python3 >nul 2>nul
+        where python >nul 2>nul
         if not errorlevel 1 (
-            python3 -m venv .venv
-        ) else (
             python -m venv .venv
+        ) else (
+            echo ERROR: Python was not found. Install Python 3.12 or newer.
+            pause
+            exit /b 1
         )
     )
-
     if errorlevel 1 (
         echo ERROR: Could not create .venv.
-        echo Install Python 3.12 or newer and enable the Python command.
         pause
         exit /b 1
     )
 )
 
-echo Installing Python dependencies...
-".venv\Scripts\python.exe" -m pip install --upgrade pip
+".venv\Scripts\python.exe" -c "import sys; print('Using Python', sys.version); raise SystemExit(0 if sys.version_info >= (3,12) else 1)"
 if errorlevel 1 (
-    echo ERROR: pip upgrade failed.
+    echo ERROR: Python 3.12 or newer is required. Install it and recreate .venv.
     pause
     exit /b 1
 )
 
-".venv\Scripts\python.exe" -m pip install -r requirements.txt
+echo.
+echo Installing and checking all required dependencies...
+".venv\Scripts\python.exe" -m ensurepip --upgrade
 if errorlevel 1 (
-    echo ERROR: dependency installation failed.
+    echo ERROR: pip is unavailable in this Python environment.
+    pause
+    exit /b 1
+)
+".venv\Scripts\python.exe" scripts\ensure_windows_deps.py
+if errorlevel 1 (
+    echo.
+    echo ERROR: Dependency installation failed. See windows_install.log.
     pause
     exit /b 1
 )
@@ -58,10 +64,10 @@ if not exist "%LOCALAPPDATA%\CL-Logs\data" mkdir "%LOCALAPPDATA%\CL-Logs\data"
 
 echo.
 echo Generate APP_SECRET:
-echo   python3 -c "import secrets; print(secrets.token_urlsafe(48))"
+echo   python -c "import secrets; print(secrets.token_urlsafe(48))"
 echo.
 echo Generate DATA_ENCRYPTION_KEY:
-echo   python3 -c "import secrets,base64; print(base64.urlsafe_b64encode(secrets.token_bytes(32)).decode())"
+echo   python -c "import secrets,base64; print(base64.urlsafe_b64encode(secrets.token_bytes(32)).decode())"
 echo.
 echo Now edit server_config.env: set both keys, SMTP_EMAIL, SMTP_USERNAME and SMTP_PASSWORD.
 echo For x4went@yandex.ru, SMTP_USERNAME is x4went.
@@ -71,5 +77,5 @@ echo.
 notepad "server_config.env"
 
 echo.
-echo Setup finished. After saving server_config.env run start_local_windows.bat.
+echo Setup finished. Run start_local_windows.bat.
 pause
