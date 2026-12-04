@@ -105,6 +105,44 @@ class SecureApiTests(unittest.TestCase):
         response = self.client.post("/api/v1/ingest", headers={"X-Device-Key": key}, json=envelope)
         self.assertEqual(response.status_code, 400)
 
+    def test_pending_registration_can_be_retried_after_smtp_failure(self):
+        with patch.object(email_sender, "send_confirmation_email", return_value=False):
+            response = self.client.post("/api/v1/auth/register", json={
+                "contact_type": "email", "contact": "pending@example.test",
+                "password": "Correct-Horse-Battery-42!",
+            })
+        self.assertEqual(response.status_code, 503)
+        with patch.object(email_sender, "send_confirmation_email", side_effect=self.capture_code):
+            retry = self.client.post("/api/v1/auth/register", json={
+                "contact_type": "email", "contact": "pending@example.test",
+                "password": "A-different-password-999!",
+            })
+        self.assertEqual(retry.status_code, 202, retry.get_json())
+        self.assertIsNotNone(self.code)
+        verified = self.client.post("/api/v1/auth/verify", json={
+            "contact_type": "email", "contact": "pending@example.test", "code": self.code,
+        })
+        self.assertEqual(verified.status_code, 200, verified.get_json())
+
+    def test_local_dev_mode_prints_code_when_smtp_fails(self):
+        with (
+            patch.object(Config, "LOCAL_DEV_MODE", True),
+            patch.object(email_sender, "send_confirmation_email", return_value=False),
+            patch("builtins.print") as print_mock,
+        ):
+            response = self.client.post("/api/v1/auth/register", json={
+                "contact_type": "email", "contact": "local@example.test",
+                "password": "Correct-Horse-Battery-42!",
+            })
+        self.assertEqual(response.status_code, 202, response.get_json())
+        printed = " ".join(str(call.args[0]) for call in print_mock.call_args_list if call.args)
+        self.assertIn("[CL-LOGS LOCAL TEST CODE]", printed)
+        code = printed.split("[CL-LOGS LOCAL TEST CODE]", 1)[1].split()[1].strip(":")
+        verified = self.client.post("/api/v1/auth/verify", json={
+            "contact_type": "email", "contact": "local@example.test", "code": code,
+        })
+        self.assertEqual(verified.status_code, 200, verified.get_json())
+
     def test_registration_is_email_only(self):
         self.assertIsNone(_normalise_contact("phone", "+371 20-123-456"))
         response = self.client.post("/api/v1/auth/register", json={
