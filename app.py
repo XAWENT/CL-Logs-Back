@@ -116,8 +116,8 @@ def create_app(config_overrides: dict | None = None):
             # Local-only fallback for testing registration while SMTP is being fixed.
             # run_local.py enables this only for the loopback-bound development server.
             print(
-                f"\\n[CL-LOGS LOCAL TEST CODE] {account['contact']}: {code} "
-                f"(valid for {Config.VERIFICATION_TTL_SECONDS // 60} minutes)\\n",
+                f"\n[CL-LOGS LOCAL TEST CODE] {account['contact']}: {code} "
+                f"(valid for {Config.VERIFICATION_TTL_SECONDS // 60} minutes)\n",
                 flush=True,
             )
             return "console"
