@@ -9,11 +9,24 @@ echo ==========================================
 echo.
 
 if not exist ".venv\Scripts\python.exe" (
+    if exist ".venv" rmdir /s /q ".venv"
     echo Creating Python virtual environment...
-    py -3 -m venv .venv
+
+    where py >nul 2>nul
+    if not errorlevel 1 (
+        py -3 -m venv .venv
+    ) else (
+        where python3 >nul 2>nul
+        if not errorlevel 1 (
+            python3 -m venv .venv
+        ) else (
+            python -m venv .venv
+        )
+    )
+
     if errorlevel 1 (
         echo ERROR: Could not create .venv.
-        echo Install Python 3.12 or newer and enable the Python Launcher.
+        echo Install Python 3.12 or newer and enable the Python command.
         pause
         exit /b 1
     )
