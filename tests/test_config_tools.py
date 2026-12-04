@@ -38,6 +38,7 @@ class ConfigToolTests(unittest.TestCase):
         )
         env = os.environ.copy()
         env["CL_LOGS_CONFIG_FILE"] = str(self.config_path)
+        env["CL_LOGS_DB_PATH"] = ""
         return env
 
     def test_check_config_accepts_complete_config_without_printing_secrets(self):
@@ -48,6 +49,7 @@ class ConfigToolTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("Яндекс SMTP задан", result.stdout)
+        self.assertIn("cl_logs.sqlite3", result.stdout)
         self.assertNotIn("yandex-app-password-for-tests", result.stdout)
         self.assertNotIn("test-secret-with-more-than-thirty-two-characters", result.stdout)
 
@@ -67,6 +69,19 @@ class ConfigToolTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         expected = Path(self.temp.name) / "data" / "cl_logs.sqlite3"
+        self.assertEqual(Path(result.stdout.strip()), expected)
+
+    def test_database_override_may_point_to_existing_data_directory(self):
+        env = self._env()
+        data_dir = Path(self.temp.name) / "data"
+        data_dir.mkdir(parents=True)
+        env["CL_LOGS_DB_PATH"] = str(data_dir)
+        result = subprocess.run(
+            [sys.executable, "-c", "from config import Config; print(Config.DB_PATH)"],
+            cwd=ROOT, env=env, capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        expected = data_dir / "cl_logs.sqlite3"
         self.assertEqual(Path(result.stdout.strip()), expected)
 
     def test_nginx_generator_uses_the_central_domain(self):
