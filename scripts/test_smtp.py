@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check Yandex SMTP connectivity and authentication without sending an email."""
+"""Check Yandex SMTP connectivity/authentication and send one test message."""
 from __future__ import annotations
 
 import socket

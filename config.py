@@ -114,8 +114,9 @@ class Config:
             raise RuntimeError("SMTP_SERVER должен содержать имя SMTP-сервера")
         if cls.SMTP_SECURITY not in {"ssl", "starttls"}:
             raise RuntimeError("SMTP_SECURITY должен быть ssl или starttls")
-        if not cls.SMTP_USERNAME or any(ch.isspace() for ch in cls.SMTP_USERNAME):
-            raise RuntimeError("SMTP_USERNAME должен содержать логин почтового ящика без пробелов")
+        if (not cls.SMTP_USERNAME or any(ch.isspace() for ch in cls.SMTP_USERNAME)
+                or cls.SMTP_USERNAME.upper().startswith(("YOUR_", "CHANGE_ME", "REPLACE_", "PASTE_"))):
+            raise RuntimeError("Заполните SMTP_USERNAME реальным логином почтового ящика без пробелов")
 
     @classmethod
     def validate_deployment(cls) -> None:
