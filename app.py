@@ -110,7 +110,18 @@ def create_app(config_overrides: dict | None = None):
         salt = secrets.token_hex(16)
         digest = otp_digest(Config.APP_SECRET, salt, code)
         db.save_challenge(account["id"], "email", digest, salt, expires)
-        return email_sender.send_confirmation_email(account["contact"], code)
+        if email_sender.send_confirmation_email(account["contact"], code):
+            return "email"
+        if Config.LOCAL_DEV_MODE:
+            # Local-only fallback for testing registration while SMTP is being fixed.
+            # run_local.py enables this only for the loopback-bound development server.
+            print(
+                f"\\n[CL-LOGS LOCAL TEST CODE] {account['contact']}: {code} "
+                f"(valid for {Config.VERIFICATION_TTL_SECONDS // 60} minutes)\\n",
+                flush=True,
+            )
+            return "console"
+        return False
 
     last_cleanup = {"at": 0.0}
 
@@ -178,19 +189,41 @@ def create_app(config_overrides: dict | None = None):
             return _json_error("Укажите корректный email-адрес", 400)
         if not isinstance(password, str) or len(password) < 12 or len(password) > 256:
             return _json_error("Пароль должен содержать от 12 до 256 символов", 400)
-        if db.account_by_contact(contact):
-            return _json_error("Этот адрес или номер уже зарегистрирован", 409)
+        existing = db.account_by_contact(contact)
+        if existing:
+            if existing["verified_at"] is not None:
+                return _json_error("Этот адрес уже зарегистрирован. Войдите в аккаунт.", 409)
+            # A previous SMTP failure leaves an unverified account in the database.
+            # Re-submitting registration safely issues a fresh challenge instead of blocking the user.
+            delivery = create_challenge(existing)
+            if not delivery:
+                return _json_error(
+                    "Не удалось отправить письмо. Нажмите повторную отправку кода или проверьте SMTP",
+                    503,
+                )
+            message = (
+                "Новый код выведен в окно локального сервера."
+                if delivery == "console" else
+                "Аккаунт уже создан. Новый код подтверждения отправлен на email."
+            )
+            return jsonify({"status": "verification_sent", "message": message}), 202
         try:
             account_id = db.create_account(kind, contact, hash_password(password))
         except sqlite3.IntegrityError:
-            return _json_error("Этот адрес или номер уже зарегистрирован", 409)
+            return _json_error("Этот адрес уже зарегистрирован. Попробуйте войти или запросить код повторно.", 409)
         account = db.account_by_id(account_id)
-        if not create_challenge(account):
+        delivery = create_challenge(account)
+        if not delivery:
             return _json_error(
-                "Не удалось отправить письмо. Проверьте настройки Яндекс SMTP и пароль приложения",
+                "Не удалось отправить письмо. Нажмите повторную отправку кода или проверьте SMTP",
                 503,
             )
-        return jsonify({"status": "verification_sent", "message": "Код подтверждения отправлен"}), 202
+        message = (
+            "SMTP не отправил письмо. Код подтверждения напечатан в окне локального сервера."
+            if delivery == "console" else
+            "Код подтверждения отправлен на email."
+        )
+        return jsonify({"status": "verification_sent", "message": message}), 202
 
     @app.post("/api/v1/auth/resend")
     def resend():
@@ -204,9 +237,15 @@ def create_app(config_overrides: dict | None = None):
         account = db.account_by_contact(contact)
         if not account or account["verified_at"] is not None:
             return jsonify({"status": "accepted", "message": "Если аккаунт ожидает подтверждения, код будет отправлен"}), 202
-        if not create_challenge(account):
-            return _json_error("Не удалось отправить код подтверждения", 503)
-        return jsonify({"status": "verification_sent", "message": "Новый код отправлен"}), 202
+        delivery = create_challenge(account)
+        if not delivery:
+            return _json_error("Не удалось отправить код подтверждения. Проверьте SMTP.", 503)
+        message = (
+            "SMTP не отправил письмо. Новый код напечатан в окне локального сервера."
+            if delivery == "console" else
+            "Новый код подтверждения отправлен на email."
+        )
+        return jsonify({"status": "verification_sent", "message": message}), 202
 
     @app.post("/api/v1/auth/verify")
     def verify():
