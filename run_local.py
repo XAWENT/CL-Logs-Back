@@ -5,21 +5,35 @@ The server deliberately binds to loopback only; it is not exposed to the LAN.
 from __future__ import annotations
 
 import logging
-
-from waitress import serve
-
-from app import app
+import sys
 
 
-if __name__ == "__main__":
+def main() -> None:
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s %(levelname)s %(name)s %(message)s",
     )
-    print("CL-Logs local server is starting.")
-    print("Dashboard: http://127.0.0.1:8042")
-    print("Health:    http://127.0.0.1:8042/health")
-    print("Stop with Ctrl+C.")
+    print("CL-Logs local launcher started.", flush=True)
+    print("Loading backend and initializing the local database...", flush=True)
+    try:
+        # Importing app creates the Flask app and initializes SQLite. Keep this
+        # import after the startup messages so a slow/failing DB init is visible.
+        from app import app
+    except Exception as exc:
+        print(
+            f"ERROR: backend initialization failed ({type(exc).__name__}: {exc})",
+            file=sys.stderr,
+            flush=True,
+        )
+        raise
+
+    print("Backend initialization completed.", flush=True)
+    print("Dashboard: http://127.0.0.1:8042", flush=True)
+    print("Health:    http://127.0.0.1:8042/health", flush=True)
+    print("Stop with Ctrl+C.", flush=True)
+
+    from waitress import serve
+
     serve(
         app,
         host="127.0.0.1",
@@ -28,3 +42,7 @@ if __name__ == "__main__":
         channel_timeout=30,
         ident="CL-Logs",
     )
+
+
+if __name__ == "__main__":
+    main()
