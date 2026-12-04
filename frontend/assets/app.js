@@ -78,8 +78,8 @@
         saveSession(result); return;
       }
       if (mode === "register") {
-        await api("/auth/register", { method: "POST", body: JSON.stringify({ contact_type, contact, password: $("passwordInput").value }) });
-        pendingContact = contact; showVerify(); return;
+        const result = await api("/auth/register", { method: "POST", body: JSON.stringify({ contact_type, contact, password: $("passwordInput").value }) });
+        pendingContact = contact; showVerify(result.message || "Введите код подтверждения."); return;
       }
       const result = await api("/auth/login", { method: "POST", body: JSON.stringify({ contact_type, contact, password: $("passwordInput").value }) });
       saveSession(result);
@@ -91,7 +91,7 @@
     }
   });
   $("resendCode").addEventListener("click", async () => {
-    try { await api("/auth/resend", { method: "POST", body: JSON.stringify({ contact_type: "email", contact: pendingContact }) }); feedback("Код отправлен повторно."); }
+    try { const result = await api("/auth/resend", { method: "POST", body: JSON.stringify({ contact_type: "email", contact: pendingContact }) }); feedback(result.message || "Код отправлен повторно."); }
     catch (error) { feedback(error.message, true); }
   });
   async function loadDevices() {
