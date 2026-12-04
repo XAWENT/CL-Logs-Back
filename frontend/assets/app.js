@@ -35,7 +35,7 @@
     $("authStep").textContent = next === "login" ? "01 / ВХОД" : "01 / РЕГИСТРАЦИЯ";
     feedback("");
   }
-  function showVerify() {
+  function showVerify(message) {
     mode = "verify";
     $("passwordInput").value = "";
     $("passwordGroup").classList.add("hidden");
@@ -44,7 +44,7 @@
     $("resendCode").classList.remove("hidden");
     $("authSubmit").textContent = "Подтвердить код";
     $("authStep").textContent = "02 / ПОДТВЕРЖДЕНИЕ";
-    feedback("Введите 6-значный код из письма.");
+    feedback(message || "Введите 6-значный код подтверждения.");
   }
   async function startDashboard() {
     $("authView").classList.add("hidden");
