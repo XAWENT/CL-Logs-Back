@@ -4,7 +4,6 @@
   let token = sessionStorage.getItem("cl_logs_session") || "";
   let mode = "login";
   let pendingContact = "";
-  let pendingType = "email";
 
   function feedback(message, error = false) {
     const el = $("authFeedback");
@@ -45,7 +44,7 @@
     $("resendCode").classList.remove("hidden");
     $("authSubmit").textContent = "Подтвердить код";
     $("authStep").textContent = "02 / ПОДТВЕРЖДЕНИЕ";
-    feedback("Введите 6-значный код из письма или SMS.");
+    feedback("Введите 6-значный код из письма.");
   }
   async function startDashboard() {
     $("authView").classList.add("hidden");
@@ -69,12 +68,9 @@
   }
   $("loginTab").addEventListener("click", () => authMode("login"));
   $("registerTab").addEventListener("click", () => authMode("register"));
-  $("contactType").addEventListener("change", () => {
-    $("contactInput").placeholder = $("contactType").value === "phone" ? "+371 2XXXXXXX" : "name@example.com";
-  });
   $("authForm").addEventListener("submit", async (event) => {
     event.preventDefault();
-    const contact_type = $("contactType").value;
+    const contact_type = "email";
     const contact = $("contactInput").value.trim();
     try {
       if (mode === "verify") {
@@ -83,19 +79,19 @@
       }
       if (mode === "register") {
         await api("/auth/register", { method: "POST", body: JSON.stringify({ contact_type, contact, password: $("passwordInput").value }) });
-        pendingContact = contact; pendingType = contact_type; showVerify(); return;
+        pendingContact = contact; showVerify(); return;
       }
       const result = await api("/auth/login", { method: "POST", body: JSON.stringify({ contact_type, contact, password: $("passwordInput").value }) });
       saveSession(result);
     } catch (error) {
       if (mode === "register" && error.status === 503) {
-        pendingContact = contact; pendingType = contact_type; showVerify();
+        pendingContact = contact; showVerify();
       }
       feedback(error.message, true);
     }
   });
   $("resendCode").addEventListener("click", async () => {
-    try { await api("/auth/resend", { method: "POST", body: JSON.stringify({ contact_type: pendingType, contact: pendingContact }) }); feedback("Код отправлен повторно."); }
+    try { await api("/auth/resend", { method: "POST", body: JSON.stringify({ contact_type: "email", contact: pendingContact }) }); feedback("Код отправлен повторно."); }
     catch (error) { feedback(error.message, true); }
   });
   async function loadDevices() {

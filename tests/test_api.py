@@ -105,9 +105,13 @@ class SecureApiTests(unittest.TestCase):
         response = self.client.post("/api/v1/ingest", headers={"X-Device-Key": key}, json=envelope)
         self.assertEqual(response.status_code, 400)
 
-    def test_phone_contact_normalises_common_separators(self):
-        self.assertEqual(_normalise_contact("phone", "+371 20-123-456"), "+37120123456")
-        self.assertIsNone(_normalise_contact("phone", "37120123456"))
+    def test_registration_is_email_only(self):
+        self.assertIsNone(_normalise_contact("phone", "+371 20-123-456"))
+        response = self.client.post("/api/v1/auth/register", json={
+            "contact_type": "phone", "contact": "+37120123456",
+            "password": "Correct-Horse-Battery-42!",
+        })
+        self.assertEqual(response.status_code, 400)
 
     def test_login_requires_verified_account(self):
         self.client.post("/api/v1/auth/register", json={

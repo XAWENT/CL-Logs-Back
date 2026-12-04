@@ -18,7 +18,6 @@ from config import Config
 from at_rest_crypto import encrypt_storage_value, decrypt_storage_value
 from database import Database
 from email_sender import email_sender
-from phone_sender import phone_sender
 from redaction import mask_sensitive
 from security import hash_password, issue_token, otp_digest, rate_key, token_digest, verify_password
 from transport_crypto import decrypt_envelope
@@ -37,15 +36,11 @@ def _json_error(message: str, status: int):
 
 
 def _normalise_contact(kind: str, contact: str):
-    contact = contact.strip()
-    if kind == "email":
-        contact = contact.lower()
-        return contact if len(contact) <= 254 and EMAIL_RE.fullmatch(contact) else None
-    if kind == "phone":
-        # Accept common visual separators, then store a canonical E.164 value.
-        contact = re.sub(r"[\s().-]", "", contact)
-        return contact if PHONE_RE.fullmatch(contact) else None
-    return None
+    """CL-Logs accounts are email-only; phone/SMS registration is disabled."""
+    if kind != "email":
+        return None
+    contact = contact.strip().lower()
+    return contact if len(contact) <= 254 and EMAIL_RE.fullmatch(contact) else None
 
 
 def create_app(config_overrides: dict | None = None):
@@ -107,20 +102,15 @@ def create_app(config_overrides: dict | None = None):
         return token, int(Config.SESSION_TTL_SECONDS)
 
     def create_challenge(account: dict):
+        if account["contact_type"] != "email":
+            return False
         now = time.time()
         expires = now + Config.VERIFICATION_TTL_SECONDS
-        if account["contact_type"] == "email":
-            code = str(secrets.randbelow(1_000_000)).zfill(6)
-            salt = secrets.token_hex(16)
-            digest = otp_digest(Config.APP_SECRET, salt, code)
-            db.save_challenge(account["id"], "email", digest, salt, expires)
-            if not email_sender.send_confirmation_email(account["contact"], code):
-                return False
-            return True
-        if not phone_sender.configured():
-            return False
-        db.save_challenge(account["id"], "twilio", None, None, expires)
-        return phone_sender.start_verification(account["contact"])
+        code = str(secrets.randbelow(1_000_000)).zfill(6)
+        salt = secrets.token_hex(16)
+        digest = otp_digest(Config.APP_SECRET, salt, code)
+        db.save_challenge(account["id"], "email", digest, salt, expires)
+        return email_sender.send_confirmation_email(account["contact"], code)
 
     last_cleanup = {"at": 0.0}
 
@@ -185,7 +175,7 @@ def create_app(config_overrides: dict | None = None):
         if not limit("register", "all", 5, 3600):
             return _json_error("Слишком много попыток. Попробуйте позже", 429)
         if not contact:
-            return _json_error("Укажите корректный email или номер телефона в формате +371...", 400)
+            return _json_error("Укажите корректный email-адрес", 400)
         if not isinstance(password, str) or len(password) < 12 or len(password) > 256:
             return _json_error("Пароль должен содержать от 12 до 256 символов", 400)
         if db.account_by_contact(contact):
@@ -197,7 +187,7 @@ def create_app(config_overrides: dict | None = None):
         account = db.account_by_id(account_id)
         if not create_challenge(account):
             return _json_error(
-                "Не удалось отправить код. Проверьте настройки Gmail SMTP или SMS-провайдера; повторите отправку позже",
+                "Не удалось отправить письмо. Проверьте настройки Яндекс SMTP и пароль приложения",
                 503,
             )
         return jsonify({"status": "verification_sent", "message": "Код подтверждения отправлен"}), 202
@@ -208,7 +198,7 @@ def create_app(config_overrides: dict | None = None):
         kind = data.get("contact_type")
         contact = _normalise_contact(kind, str(data.get("contact", "")))
         if not contact:
-            return _json_error("Укажите корректный email или номер телефона", 400)
+            return _json_error("Укажите корректный email-адрес", 400)
         if not limit("resend", contact, 3, 900):
             return _json_error("Слишком много запросов кода. Попробуйте через 15 минут", 429)
         account = db.account_by_contact(contact)
@@ -240,7 +230,7 @@ def create_app(config_overrides: dict | None = None):
             submitted = otp_digest(Config.APP_SECRET, challenge["salt"], code)
             valid = hmac.compare_digest(submitted, challenge["code_digest"] or "")
         else:
-            valid = phone_sender.check_verification(contact, code)
+            valid = False
         if not valid:
             return _json_error("Неверный или просроченный код", 400)
         db.consume_challenge_and_verify(account["id"])
@@ -262,7 +252,7 @@ def create_app(config_overrides: dict | None = None):
         if not account or not verify_password(password, account["password_hash"]):
             return _json_error("Неверный логин или пароль", 401)
         if account["verified_at"] is None:
-            return _json_error("Сначала подтвердите контакт кодом из сообщения", 403)
+            return _json_error("Сначала подтвердите email кодом из письма", 403)
         session_token, ttl = issue_session(account["id"])
         return jsonify({"access_token": session_token, "token_type": "Bearer", "expires_in": ttl,
                         "account": {"contact_type": kind, "contact": contact}})

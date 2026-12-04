@@ -27,12 +27,9 @@ def main() -> int:
 
     print("OK: домен задан")
     print("OK: APP_SECRET и DATA_ENCRYPTION_KEY корректны и независимы по назначению")
-    print(f"OK: Gmail SMTP задан ({Config.SMTP_EMAIL})")
+    print(f"OK: Яндекс SMTP задан ({Config.SMTP_EMAIL}, {Config.SMTP_SERVER}:{Config.SMTP_PORT}/{Config.SMTP_SECURITY})")
     print(f"OK: каталог данных — {Config.DATA_DIR}")
-    if Config.TWILIO_ACCOUNT_SID:
-        print("OK: SMS-интеграция Twilio заполнена")
-    else:
-        print("INFO: SMS отключены; регистрация по email работает через Gmail")
+    print("INFO: регистрация и подтверждение работают только по email; SMS отключены")
     print("Проверка конфигурации завершена успешно. Значения секретов не выводились.")
     return 0
 

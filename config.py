@@ -57,7 +57,7 @@ class Config:
     CONFIG_FILE = LOADED_CONFIG_FILE
 
     # Public domain is used by scripts/render_nginx.py to generate Nginx files.
-    PUBLIC_DOMAIN = os.getenv("CL_LOGS_DOMAIN", "YOUR_DOMAIN").strip().lower()
+    PUBLIC_DOMAIN = os.getenv("CL_LOGS_DOMAIN", "cl-logs.ru").strip().lower()
 
     # Private persistent data. Keep this outside the public web directory.
     DATA_DIR = Path(os.getenv("CL_LOGS_DATA_DIR", str(BASE_DIR / "data"))).expanduser().resolve()
@@ -75,16 +75,12 @@ class Config:
     LOG_RETENTION_DAYS = _int_setting("LOG_RETENTION_DAYS", 30, 1, 3650)
     MAX_CONTENT_LENGTH = _int_setting("MAX_CONTENT_LENGTH", 256 * 1024, 16 * 1024, 2 * 1024 * 1024)
 
-    # Gmail SMTP. Use a Google App Password, never the normal Google password.
-    SMTP_SERVER = os.getenv("SMTP_SERVER", "smtp.gmail.com").strip()
-    SMTP_PORT = _int_setting("SMTP_PORT", 587, 1, 65535)
+    # Yandex Mail SMTP. Default: implicit TLS on port 465.
+    SMTP_SERVER = os.getenv("SMTP_SERVER", "smtp.yandex.ru").strip()
+    SMTP_PORT = _int_setting("SMTP_PORT", 465, 1, 65535)
+    SMTP_SECURITY = os.getenv("SMTP_SECURITY", "ssl").strip().lower()
     SMTP_EMAIL = os.getenv("SMTP_EMAIL", "").strip()
     SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "").replace(" ", "").strip()
-
-    # Optional SMS verification through Twilio Verify.
-    TWILIO_ACCOUNT_SID = os.getenv("TWILIO_ACCOUNT_SID", "").strip()
-    TWILIO_AUTH_TOKEN = os.getenv("TWILIO_AUTH_TOKEN", "").strip()
-    TWILIO_VERIFY_SERVICE_SID = os.getenv("TWILIO_VERIFY_SERVICE_SID", "").strip()
 
     @classmethod
     def validate_domain(cls) -> None:
@@ -111,10 +107,8 @@ class Config:
             raise RuntimeError("APP_SECRET и DATA_ENCRYPTION_KEY должны быть разными ключами")
         if not cls.SMTP_SERVER or any(ch.isspace() for ch in cls.SMTP_SERVER):
             raise RuntimeError("SMTP_SERVER должен содержать имя SMTP-сервера")
-
-        twilio_values = (cls.TWILIO_ACCOUNT_SID, cls.TWILIO_AUTH_TOKEN, cls.TWILIO_VERIFY_SERVICE_SID)
-        if any(twilio_values) and not all(twilio_values):
-            raise RuntimeError("Для SMS заполните все три параметра TWILIO_* или оставьте все три пустыми")
+        if cls.SMTP_SECURITY not in {"ssl", "starttls"}:
+            raise RuntimeError("SMTP_SECURITY должен быть ssl или starttls")
 
     @classmethod
     def validate_deployment(cls) -> None:
@@ -125,9 +119,6 @@ class Config:
                 or len(cls.SMTP_EMAIL) > 254
                 or cls.SMTP_EMAIL.lower().startswith(("change_me", "your_", "your-"))
                 or "example." in cls.SMTP_EMAIL.lower()):
-            raise RuntimeError("Заполните реальный SMTP_EMAIL — Gmail-адрес отправителя, без текста-заглушки")
+            raise RuntimeError("Заполните SMTP_EMAIL — полный адрес ящика Яндекс Почты")
         if not cls.SMTP_PASSWORD or cls.SMTP_PASSWORD.startswith(("YOUR_", "CHANGE_ME", "REPLACE_", "PASTE_")):
-            raise RuntimeError("Заполните SMTP_PASSWORD паролем приложения Google, а не паролем аккаунта")
-        twilio_values = (cls.TWILIO_ACCOUNT_SID, cls.TWILIO_AUTH_TOKEN, cls.TWILIO_VERIFY_SERVICE_SID)
-        if any(value.startswith(("YOUR_", "CHANGE_ME", "REPLACE_", "PASTE_")) for value in twilio_values if value):
-            raise RuntimeError("Замените текст-заглушки в параметрах TWILIO_* либо очистите все три поля")
+            raise RuntimeError("Заполните SMTP_PASSWORD паролем приложения Яндекса, а не обычным паролем аккаунта")
