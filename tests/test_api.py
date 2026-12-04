@@ -143,6 +143,17 @@ class SecureApiTests(unittest.TestCase):
         })
         self.assertEqual(verified.status_code, 200, verified.get_json())
 
+    def test_local_dev_mode_does_not_lock_out_registration_attempts(self):
+        with patch.object(Config, "LOCAL_DEV_MODE", True):
+            statuses = []
+            for _ in range(7):
+                response = self.client.post("/api/v1/auth/register", json={
+                    "contact_type": "invalid", "contact": "not-an-email",
+                    "password": "Correct-Horse-Battery-42!",
+                })
+                statuses.append(response.status_code)
+        self.assertEqual(statuses, [400] * 7)
+
     def test_registration_is_email_only(self):
         self.assertIsNone(_normalise_contact("phone", "+371 20-123-456"))
         response = self.client.post("/api/v1/auth/register", json={
