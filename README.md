@@ -25,6 +25,10 @@ SMTP_PASSWORD=пароль-приложения-Яндекса
 
 Создайте пароль приложения для Почты в настройках Яндекс ID. Не используйте основной пароль учётной записи. Для варианта STARTTLS задайте `SMTP_PORT=587` и `SMTP_SECURITY=starttls`.
 
+## Локальный запуск на Windows
+
+Для запуска backend и веб-кабинета на том же компьютере, где работает desktop-клиент, смотри [LOCAL_WINDOWS.md](LOCAL_WINDOWS.md). Используются `setup_local_windows.bat` и `start_local_windows.bat`; адрес — `http://127.0.0.1:8042`. Публичный домен, Nginx и Certbot не нужны. Яндекс SMTP сохраняется.
+
 ## Быстрый запуск на Ubuntu 24.04
 
 Полная последовательность команд с Nginx, Let's Encrypt и systemd находится в [DEPLOY_UBUNTU_2404.md](DEPLOY_UBUNTU_2404.md). Кратко:
@@ -37,7 +41,7 @@ sudo git clone https://github.com/XAWENT/CL-Logs-Back.git /opt/cl-logs-server
 sudo install -d -o clogs -g clogs -m 700 /var/lib/cl-logs
 cd /opt/cl-logs-server
 sudo python3 -m venv .venv
-sudo .venv/bin/pip install -r requirements.txt
+sudo .venv/bin/python -m pip install -r requirements.txt
 sudo cp server_config.env.example server_config.env
 sudo nano server_config.env
 sudo .venv/bin/python scripts/check_config.py

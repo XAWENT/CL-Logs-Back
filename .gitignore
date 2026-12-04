@@ -11,3 +11,5 @@ data/*
 *.db
 *.log
 deploy/generated/
+
+data-local/

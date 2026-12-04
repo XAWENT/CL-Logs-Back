@@ -1,4 +1,5 @@
 Flask>=3.0,<4
-gunicorn>=22,<24
+gunicorn>=22,<24; platform_system != "Windows"
 python-dotenv>=1,<2
 cryptography>=42,<47
+waitress>=3,<4
