@@ -5,6 +5,7 @@ The server deliberately binds to loopback only; it is not exposed to the LAN.
 from __future__ import annotations
 
 import logging
+import os
 import sys
 
 
@@ -13,6 +14,9 @@ def main() -> None:
         level=logging.INFO,
         format="%(asctime)s %(levelname)s %(name)s %(message)s",
     )
+    # The local development fallback may print a one-time email code only when SMTP fails.
+    # This process is bound to loopback below; production WSGI launchers do not set this flag.
+    os.environ["CL_LOGS_LOCAL_DEV_MODE"] = "1"
     print("CL-Logs local launcher started.", flush=True)
     print("Loading backend and initializing the local database...", flush=True)
     try:
